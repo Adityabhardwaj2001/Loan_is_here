@@ -1,9 +1,0 @@
-# Secrets — create this file on the server only
-includes/config.php
-
-# Customer documents — never put them in GitHub
-uploads/*
-!uploads/.htaccess
-
-.DS_Store
-Thumbs.db
