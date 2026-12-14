@@ -1,9 +1,5 @@
-# LoanIsHere - open the full website in a new browser tab
-# Run this cell: the website opens as a proper full page at http://localhost:<port>
 
-import http.server, socketserver, threading, os, socket, webbrowser
-
-SITE_HTML = r"""<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2259,36 +2255,3 @@ else if (/^#credit-score/.test(location.hash)) openApp("score");
 </script>
 </body>
 </html>
-"""
-
-# 1) Save the website as site/index.html
-os.makedirs("site", exist_ok=True)
-with open(os.path.join("site", "index.html"), "w", encoding="utf-8") as f:
-    f.write(SITE_HTML)
-
-# 2) Start a local server once (re-running the cell reuses it)
-SITE_DIR = os.path.abspath("site")
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **k):
-        super().__init__(*a, directory=SITE_DIR, **k)
-    def log_message(self, *args):
-        pass  # keep notebook output clean
-
-if "LIH_PORT" not in globals():
-    LIH_PORT = 8000
-    while True:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            if s.connect_ex(("localhost", LIH_PORT)) != 0:
-                break
-        LIH_PORT += 1
-    socketserver.TCPServer.allow_reuse_address = True
-    _httpd = socketserver.ThreadingTCPServer(("", LIH_PORT), Handler)
-    threading.Thread(target=_httpd.serve_forever, daemon=True).start()
-
-# 3) Open it in a new browser tab
-url = f"http://localhost:{LIH_PORT}"
-webbrowser.open_new_tab(url)
-print("Website is live at:", url)
-print("Mobile view: in Chrome press Cmd+Option+I, then Cmd+Shift+M and pick an iPhone.")
-print("To stop the server: Kernel > Restart.")
